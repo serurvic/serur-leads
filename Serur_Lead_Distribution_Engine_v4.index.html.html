@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Serur Lead Distribution Engine v4</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;font-size:14px}
+
+/* HEADER */
+header{background:#1a1a2e;color:white;padding:14px 28px;display:flex;align-items:center;gap:12px}
+header h1{font-size:17px;font-weight:700}
+header p{font-size:11px;color:#a0aec0;margin-top:2px}
+.badge{background:#3182ce;color:white;border-radius:4px;padding:2px 9px;font-size:11px;font-weight:700}
+.badge-g{background:#38a169}
+.badge-o{background:#dd6b20}
+
+/* TABS */
+.tabs{display:flex;background:white;border-bottom:2px solid #e2e8f0;padding:0 28px;overflow-x:auto}
+.tab{padding:11px 18px;cursor:pointer;font-size:13px;font-weight:500;color:#718096;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .15s}
+.tab.active{color:#1a1a2e;border-bottom-color:#3182ce}
+.tab:hover:not(.active){color:#2d3748}
+
+/* LAYOUT */
+.content{padding:20px 28px;max-width:1400px}
+.panel{display:none}.panel.active{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* CARDS */
+.card{background:white;border-radius:8px;border:1px solid #e2e8f0;padding:18px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:700;color:#718096;margin-bottom:12px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid #f0f4f8;padding-bottom:9px;display:flex;align-items:center;justify-content:space-between}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.sc{background:white;border-radius:8px;border:1px solid #e2e8f0;padding:13px}
+.sc .lbl{font-size:10px;color:#718096;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.sc .val{font-size:21px;font-weight:700;color:#1a1a2e}
+.sc .sub{font-size:10px;color:#a0aec0;margin-top:1px}
+
+/* TABLES */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#f7fafc;text-align:left;padding:8px 10px;font-size:10px;font-weight:700;color:#718096;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #f0f4f8;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfd}
+
+/* TIER BADGES */
+.tb{display:inline-block;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:700}
+.t1{background:#ebf8ff;color:#1a56db}.t2{background:#f0fff4;color:#276749}
+.t3{background:#fffff0;color:#744210}.t4{background:#fff5f5;color:#9b2c2c}
+.t5{background:#faf5ff;color:#553c9a}.tu{background:#f0f0f0;color:#718096}
+.tf4{background:#fff7ed;color:#c05621;border:1px solid #fbd38d}
+
+/* PILLS */
+.lp{display:inline-block;border-radius:3px;padding:1px 5px;font-size:10px;margin:1px 1px 1px 0;background:#edf2f7;color:#2d3748}
+.pos{background:#bee3f8;color:#1a365d}.globe{background:#c6f6d5;color:#1a4731}
+.union{background:#fed7e2;color:#702459}.csk{background:#feebc8;color:#7b341e}
+.wk{background:#e9d8fd;color:#44337a}
+.st{display:inline-block;background:#f0f4ff;color:#3730a3;border-radius:3px;padding:1px 5px;font-size:10px;margin:1px 1px 1px 0;font-weight:700}
+
+/* FLAGS */
+.fl{display:inline-block;border-radius:3px;padding:1px 6px;font-size:10px;font-weight:700}
+.fl-r{background:#fee2e2;color:#991b1b}.fl-g{background:#dcfce7;color:#166534}
+.fl-o{background:#fff7ed;color:#c05621;border:1px dashed #fbd38d}.fl-y{background:#fef9c3;color:#854d0e}
+
+/* BAR */
+.bw{display:flex;align-items:center;gap:6px}
+.bbg{flex:0 0 80px;background:#e2e8f0;border-radius:3px;height:7px}
+.bf{height:7px;border-radius:3px;transition:width .3s}
+
+/* BUTTONS */
+.btn{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.bp{background:#3182ce;color:white}.bp:hover{background:#2c5282}
+.bg{background:#38a169;color:white}.bg:hover{background:#276749}
+.bo{background:#dd6b20;color:white}.bo:hover{background:#c05621}
+.bd{background:#e53e3e;color:white}.bd:hover{background:#c53030}
+.bs{background:white;color:#2d3748;border:1px solid #e2e8f0}.bs:hover{background:#f7fafc}
+.bsm{padding:3px 8px;font-size:11px}
+
+/* INFO BOXES */
+.ib{background:#ebf8ff;border-left:4px solid #3182ce;border-radius:0 6px 6px 0;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#2c5282;line-height:1.5}
+.wb{background:#fffbeb;border-left:4px solid #f59e0b;border-radius:0 6px 6px 0;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#78350f;line-height:1.5}
+.sb{background:#f0fff4;border-left:4px solid #38a169;border-radius:0 6px 6px 0;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#276749;line-height:1.5}
+
+/* CONTROLS */
+.ctrls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.ctrls select,.ctrls input[type=text]{padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;background:white;color:#2d3748}
+
+/* PSF sliders */
+.wrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:7px 12px;background:#f7fafc;border-radius:6px}
+.wlbl{width:190px;font-size:12px;color:#2d3748;font-weight:600}
+.wval{width:36px;text-align:center;font-size:14px;font-weight:700;color:#3182ce}
+input[type=range]{flex:1;accent-color:#3182ce}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed #cbd5e0;border-radius:10px;padding:32px;text-align:center;transition:all .2s;cursor:pointer;background:white}
+.upload-zone:hover,.upload-zone.drag{border-color:#3182ce;background:#ebf8ff}
+.upload-zone .icon{font-size:36px;margin-bottom:10px}
+.upload-zone h3{font-size:15px;font-weight:700;color:#2d3748;margin-bottom:6px}
+.upload-zone p{font-size:12px;color:#718096}
+
+/* TIER PREVIEW */
+.tier-preview-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:6px;margin-bottom:4px;font-size:12px}
+
+/* ADD FORM */
+.add-form{background:#f7fafc;border:1px dashed #cbd5e0;border-radius:8px;padding:16px;margin-top:20px}
+.form-grid{display:grid;grid-template-columns:2.5fr 1fr 1fr 2fr 1fr 1fr;gap:8px;align-items:end}
+.form-grid label{font-size:10px;color:#718096;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.form-grid input,.form-grid select{padding:6px 8px;border:1px solid #e2e8f0;border-radius:4px;font-size:12px;width:100%}
+
+/* INV GRID */
+.inv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.inv-card{border-radius:8px;padding:12px}
+.inv-row{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.inv-row span{font-size:12px;color:#4a5568}
+.inv-row input{width:60px;padding:3px 6px;border:1px solid #cbd5e0;border-radius:4px;font-size:12px;text-align:right}
+
+/* RDMP */
+.rrow{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:6px;margin-bottom:6px;border:1px solid #e2e8f0;background:white}
+.rrow.cut{border-left:3px solid #e53e3e;background:#fff8f8}
+.rrow.done{border-left:3px solid #38a169;background:#f0fff4;opacity:.75}
+
+/* F4 bar */
+.f4bg{flex:0 0 90px;background:#e2e8f0;border-radius:3px;height:9px}
+.f4fill{height:9px;border-radius:3px;transition:width .3s}
+
+/* STEP */
+.step{display:flex;gap:10px;margin-bottom:14px}
+.stepn{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:#3182ce;color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px}
+.stepb{font-size:12px;color:#4a5568;line-height:1.7}
+
+/* GITHUB GUIDE */
+.gh-step{display:flex;gap:12px;padding:14px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;background:white}
+.gh-num{width:28px;height:28px;border-radius:50%;background:#1a1a2e;color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.gh-body{font-size:12px;color:#4a5568;line-height:1.7}
+.gh-body strong{color:#2d3748;display:block;margin-bottom:2px}
+.gh-body code{background:#f0f4ff;color:#3730a3;padding:1px 5px;border-radius:3px;font-size:11px;font-family:monospace}
+
+.muted{font-size:11px;color:#a0aec0;margin-top:6px}
+.ec input{width:100%;padding:3px 6px;border:1px solid #e2e8f0;border-radius:3px;font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📋 Serur Organization — Lead Distribution Engine <span style="font-size:11px;font-weight:400;color:#a0aec0">v4</span></h1>
+    <p>Transparent · Data-driven · Favoritism-free · Auto-tier calculation</p>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <span class="badge badge-g" id="hdr-period">Loading…</span>
+    <span id="hdr-count" style="font-size:11px;color:#a0aec0"></span>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="goTab('dashboard')">📊 Dashboard</div>
+  <div class="tab"        onclick="goTab('upload')">📥 Monthly Upload</div>
+  <div class="tab"        onclick="goTab('queue')">🏆 Agent Queue</div>
+  <div class="tab"        onclick="goTab('allocation')">📦 Lead Allocation</div>
+  <div class="tab"        onclick="goTab('redemption')">🔄 Redemptions</div>
+  <div class="tab"        onclick="goTab('f4')">🌱 F4 Agents</div>
+  <div class="tab"        onclick="goTab('psf')">⚙️ PSF Settings</div>
+  <div class="tab"        onclick="goTab('playbook')">📖 Playbook</div>
+  <div class="tab"        onclick="goTab('github')">🚀 Share Online</div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════ -->
+<div class="panel active" id="panel-dashboard">
+  <div class="ib"><strong>How this system eliminates favoritism:</strong> Tiers are calculated automatically from production data — no one assigns them manually. Every allocation follows the Priority Score Formula. Any agent can see their exact score breakdown and understand precisely why they ranked where they did.</div>
+  <div class="stats-row" id="dash-stats"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Agent distribution by tier</div>
+      <div id="dash-tiers"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Lead type performance — ALP per routed lead (Serur Org)</div>
+      <div id="dash-lt"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Auto-tier calculation — how it works this month</div>
+    <div id="tier-calc-preview"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MONTHLY UPLOAD
+══════════════════════════════════════ -->
+<div class="panel" id="panel-upload">
+  <div class="g2">
+    <div>
+      <div class="ib"><strong>How monthly updates work:</strong> At the start of each month, export your HO report to CSV (or fill in the template), then upload it here. Tiers are calculated automatically — agents over $3K are ranked by ALP and split into 5 equal groups of 20%. Under $3K agents are set automatically. F4 agents (column F4_Month filled in) are kept separate.</div>
+
+      <div class="card">
+        <div class="card-title">Step 1 — download the template</div>
+        <p style="font-size:12px;color:#4a5568;margin-bottom:12px">Fill this in with your current month's data. Open in Excel, update the ALP Gross, States, Refs Sold, and Leads Received columns. Save as CSV when done.</p>
+        <button class="btn bp" onclick="downloadTemplate()">⬇ Download CSV Template</button>
+        <div style="margin-top:14px;font-size:12px;color:#4a5568">
+          <strong style="display:block;margin-bottom:6px;color:#2d3748">CSV column guide:</strong>
+          <table style="font-size:11px;width:100%">
+            <thead><tr><th>Column</th><th>What to put</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code style="background:#f0f4ff;padding:1px 4px;border-radius:2px">Name</code></td><td>Agent full name, ALL CAPS</td><td>SMITH JOHN A</td></tr>
+              <tr><td><code style="background:#f0f4ff;padding:1px 4px;border-radius:2px">ALP_Gross</code></td><td>Their total ALP for the period</td><td>8450.50</td></tr>
+              <tr><td><code style="background:#f0f4ff;padding:1px 4px;border-radius:2px">States</code></td><td>Licensed states, comma-separated</td><td>NY,MA,TX</td></tr>
+              <tr><td><code style="background:#f0f4ff;padding:1px 4px;border-radius:2px">Refs_Sold</code></td><td>Referrals sold this period</td><td>4</td></tr>
+              <tr><td><code style="background:#f0f4ff;padding:1px 4px;border-radius:2px">Leads_Received</code></td><td>Leads already received this pack</td><td>75</td></tr>
+              <tr><td><code style="background:#f0f4ff;padding:1px 4px;border-radius:2px">F4_Month</code></td><td>Leave blank for regular agents. Put 1, 2, 3, or 4 for F4 agents</td><td>2</td></tr>
+              <tr><td><code style="background:#f0f4ff;padding:1px 4px;border-radius:2px">Notes</code></td><td>Optional notes (VIP, redemption, etc.)</td><td>Month 2 on track</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Step 2 — upload your CSV</div>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('csv-input').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <div class="icon">📂</div>
+          <h3>Click to upload or drag & drop your CSV</h3>
+          <p>Accepts .csv files exported from Excel or Google Sheets</p>
+          <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="handleFileUpload(this.files[0])">
+        </div>
+        <div id="upload-feedback" style="margin-top:10px;font-size:12px"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title">Step 3 — review auto-calculated tiers before applying</div>
+        <div id="upload-preview">
+          <p style="font-size:12px;color:#a0aec0;padding:8px 0">Upload a CSV to see the preview here.</p>
+        </div>
+        <div id="upload-apply-row" style="display:none;margin-top:12px">
+          <button class="btn bp" onclick="applyUpload()">✓ Apply — update queue with this data</button>
+          <button class="btn bs" style="margin-left:8px" onclick="cancelUpload()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">How auto-tier works</div>
+        <div style="font-size:12px;color:#4a5568;line-height:1.8">
+          <div class="step"><div class="stepn">1</div><div class="stepb">All agents with ALP ≥ $3,000 are identified as qualifying agents.</div></div>
+          <div class="step"><div class="stepn">2</div><div class="stepb">Qualifying agents are ranked by ALP gross in descending order.</div></div>
+          <div class="step"><div class="stepn">3</div><div class="stepb">They are split into 5 equal groups of 20%:<br>Top 20% → Tier 1 (250 leads/2wk)<br>Next 20% → Tier 2 (200)<br>Next 20% → Tier 3 (150)<br>Next 20% → Tier 4 (100)<br>Bottom 20% → Tier 5 (75)</div></div>
+          <div class="step"><div class="stepn">4</div><div class="stepb">Agents under $3,000 → Under $3K (orphaned vendor leads only).</div></div>
+          <div class="step"><div class="stepn">5</div><div class="stepb">Agents with F4_Month filled in → F4 track (separate from main queue).</div></div>
+        </div>
+        <div class="wb">Tier boundaries shift every month as the qualifying pool changes. This is intentional — tiers are always based on the current pool, not fixed thresholds.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     AGENT QUEUE
+══════════════════════════════════════ -->
+<div class="panel" id="panel-queue">
+  <div class="ctrls">
+    <input type="text" id="q-search" placeholder="Search agent name…" oninput="renderQueue()">
+    <select id="q-tier" onchange="renderQueue()">
+      <option value="">All Tiers</option>
+      <option>Tier 1</option><option>Tier 2</option><option>Tier 3</option>
+      <option>Tier 4</option><option>Tier 5</option><option>Under $3K</option>
+    </select>
+    <select id="q-state" onchange="renderQueue()">
+      <option value="">All States</option>
+      <option>MA</option><option>NY</option><option>TX</option><option>RI</option>
+      <option>SC</option><option>MS</option><option>AR</option><option>TN</option>
+      <option>LA</option><option>OH</option><option>IN</option><option>CA</option>
+    </select>
+    <select id="q-ref" onchange="renderQueue()">
+      <option value="">All Ref Status</option>
+      <option value="met">Quota Met</option><option value="missed">Quota Missed</option>
+    </select>
+    <span id="q-count" style="font-size:11px;color:#718096;margin-left:auto"></span>
+  </div>
+
+  <div class="card" style="padding:0">
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th>Rank</th><th>Agent</th><th>Tier</th><th>ALP Gross</th><th>States</th>
+          <th title="Priority Score Formula — higher = first in daily queue">PSF ▼</th>
+          <th>Prod</th><th>Fill Need</th><th>State Cov</th>
+          <th>Allotment</th><th>Leads Rcvd</th><th>Refs</th><th>Ref Status</th>
+          <th>Lead Types</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="queue-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="muted">* F4 agents shown separately on F4 tab. Inline edits (ALP, Leads Rcvd, Refs) update the queue instantly.</p>
+
+  <div class="add-form">
+    <div style="font-weight:700;font-size:13px;color:#2d3748;margin-bottom:12px">➕ Add individual agent</div>
+    <div class="form-grid">
+      <div><label>Full name</label><input type="text" id="n-name" placeholder="LAST FIRST M"></div>
+      <div><label>ALP Gross ($)</label><input type="number" id="n-gross" value="0" min="0"></div>
+      <div><label>Refs sold</label><input type="number" id="n-refs" value="0" min="0"></div>
+      <div><label>States (comma-separated)</label><input type="text" id="n-states" placeholder="NY,MA"></div>
+      <div><label>Leads received</label><input type="number" id="n-rcvd" value="0" min="0"></div>
+      <div style="display:flex;align-items:flex-end;gap:6px">
+        <div style="flex:1"><label>Tier override</label>
+          <select id="n-tier-override">
+            <option value="">Auto-calculate</option>
+            <option>Tier 1</option><option>Tier 2</option><option>Tier 3</option>
+            <option>Tier 4</option><option>Tier 5</option><option>Under $3K</option><option>F4</option>
+          </select>
+        </div>
+        <button class="btn bp" style="margin-bottom:0" onclick="addAgent()">Add</button>
+      </div>
+    </div>
+    <div id="add-msg" style="font-size:12px;margin-top:6px"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LEAD ALLOCATION
+══════════════════════════════════════ -->
+<div class="panel" id="panel-allocation">
+  <div class="ib"><strong>Daily allocation simulator.</strong> Enter today's lead inventory by type and state, click Run. The system works down the PSF queue and matches each lead to the highest-ranked eligible agent licensed in that state.</div>
+  <div class="card">
+    <div class="card-title">Today's lead inventory
+      <div style="display:flex;gap:8px">
+        <button class="btn bp bsm" onclick="runAllocation()">▶ Run allocation</button>
+        <button class="btn bs bsm" onclick="clearInv()">Clear</button>
+      </div>
+    </div>
+    <div class="inv-grid" id="inv-inputs"></div>
+  </div>
+
+  <div id="alloc-out" style="display:none">
+    <div class="card">
+      <div class="card-title">Allocation output — by PSF queue
+        <span id="alloc-summary" style="font-size:11px;font-weight:400;color:#718096"></span>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>Rank</th><th>Agent</th><th>Tier</th><th>PSF</th>
+            <th>POS</th><th>Globe</th><th>Union</th><th>CSK</th><th>Will Kit</th>
+            <th>Total</th><th>States</th>
+          </tr></thead>
+          <tbody id="alloc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" id="unmatch-card" style="display:none">
+      <div class="card-title">Unmatched leads — no licensed agent available</div>
+      <div id="unmatch-list"></div>
+      <p class="muted">Per SOP: convert to orphaned vendor leads for Under $3K agents after 48 hours.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     REDEMPTIONS
+══════════════════════════════════════ -->
+<div class="panel" id="panel-redemption">
+  <div class="g2">
+    <div>
+      <div class="wb"><strong>2-month averaging rule:</strong> If an agent missed quota in month 1, they can redeem by selling enough in month 2 so their combined total ≥ 2× their monthly quota. Example: Tier 2 quota = 5. Sold 2 in month 1. Need 8 in month 2 (2+8=10 = 2×5). Click Restore once confirmed.</div>
+      <div class="card">
+        <div class="card-title">Agents on reduced allotment (×0.5)
+          <span class="badge" id="cut-badge" style="background:#e53e3e"></span>
+        </div>
+        <div id="cut-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">6K gross redemption — reinstate to Tier 5</div>
+        <p style="font-size:12px;color:#718096;margin-bottom:10px">An Under $3K agent who writes $6K+ gross over two consecutive months can re-enter the main queue at Tier 5.</p>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="rdmp-sel" style="flex:1;padding:7px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px">
+            <option value="">Select agent…</option>
+          </select>
+          <button class="btn bg" onclick="do6k()">Reinstate → Tier 5</button>
+        </div>
+        <div id="rdmp-msg" style="font-size:12px;margin-top:8px;color:#276749"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">How referral redemption works</div>
+        <div class="step"><div class="stepn">1</div><div class="stepb">Agent misses quota → system auto-flags → allotment cut to 50% next pack period.</div></div>
+        <div class="step"><div class="stepn">2</div><div class="stepb">Next month: check if agent hit quota, or if 2-month total ≥ 2× monthly quota.</div></div>
+        <div class="step"><div class="stepn">3</div><div class="stepb">If yes → click <strong>Restore ×1.0</strong> below. Queue updates instantly. Logged with date.</div></div>
+        <div class="step"><div class="stepn">4</div><div class="stepb">If no → stays at ×0.5 for another month. No action needed — persists automatically.</div></div>
+        <div class="step"><div class="stepn">5</div><div class="stepb">Quality of leads is <em>unchanged</em>. Only the quantity is reduced.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Resolved this period</div>
+        <div id="resolved-list"><p style="font-size:12px;color:#a0aec0">No resolutions logged yet.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     F4 AGENTS
+══════════════════════════════════════ -->
+<div class="panel" id="panel-f4">
+  <div class="ib"><strong>F4 = First 4 months.</strong> These agents are tracked separately. Their only objective is $1,500 ALP/month. Hitting $1,500 unlocks Release Pack (100 leads). After month 4 at $3K+ gross (excl. code month), click Graduate to move them into the main queue at Tier 5.</div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="card-title">Lead entitlement milestones</div>
+      <table>
+        <thead><tr><th>Milestone</th><th>Pack</th><th>Leads</th><th>Types</th></tr></thead>
+        <tbody>
+          <tr><td>Code approved + Impact account</td><td><span class="fl fl-o">Code Pack</span></td><td><strong>50</strong></td><td>New + F30</td></tr>
+          <tr><td>$1,000+ approved business</td><td><span class="fl fl-g">Release Pack</span></td><td><strong>100</strong></td><td>New + F30</td></tr>
+          <tr><td>Day 31–90, $3K gross excl. code month</td><td><span class="fl" style="background:#ebf8ff;color:#1a56db">Tier 5 Entry</span></td><td><strong>75/2wk</strong></td><td>Globev2, CSK, Will Kit</td></tr>
+          <tr><td>VIP Direct (no code credit)</td><td><span class="fl fl-y">Mgr Credit</span></td><td>+5K credit</td><td>Manager allocation</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Graduating an F4 agent</div>
+      <div class="step"><div class="stepn">1</div><div class="stepb">Confirm agent has completed month 4 with $3K+ gross (excluding their code month).</div></div>
+      <div class="step"><div class="stepn">2</div><div class="stepb">Click <strong>Graduate → T5</strong> in the tracker below.</div></div>
+      <div class="step"><div class="stepn">3</div><div class="stepb">Agent enters the main queue at Tier 5 and appears in the Agent Queue tab immediately. Their tier may be recalculated upward on the next monthly CSV upload if their production justifies it.</div></div>
+      <div class="wb" style="margin-top:4px">To add a new F4 agent, use the Add Agent form at the bottom of the Agent Queue tab and set Tier Override to "F4".</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">F4 agent tracker</div>
+    <div id="f4-table"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PSF SETTINGS
+══════════════════════════════════════ -->
+<div class="panel" id="panel-psf">
+  <div class="ib"><strong>Adjust the weights to tune how the daily queue is ranked.</strong> They must sum to exactly 100%. Changes apply the moment you click Apply & Recalculate.</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Weight sliders</div>
+      <div class="wrow"><span class="wlbl">📈 Production (ALP gross)</span><span class="wval" id="lbl-w1">40</span><span style="font-size:12px;color:#718096">%</span><input type="range" id="w1" min="0" max="70" value="40" oninput="onW()"></div>
+      <div class="wrow"><span class="wlbl">🏆 Tier bonus</span><span class="wval" id="lbl-w2">25</span><span style="font-size:12px;color:#718096">%</span><input type="range" id="w2" min="0" max="70" value="25" oninput="onW()"></div>
+      <div class="wrow"><span class="wlbl">⚡ Fulfillment need</span><span class="wval" id="lbl-w3">20</span><span style="font-size:12px;color:#718096">%</span><input type="range" id="w3" min="0" max="70" value="20" oninput="onW()"></div>
+      <div class="wrow"><span class="wlbl">🗺️ State coverage</span><span class="wval" id="lbl-w4">15</span><span style="font-size:12px;color:#718096">%</span><input type="range" id="w4" min="0" max="70" value="15" oninput="onW()"></div>
+      <div id="wsum" style="padding:8px 12px;border-radius:6px;font-size:13px;font-weight:700;text-align:right;margin-top:6px;background:#f0fff4;color:#276749">Total: 100% ✓</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn bs bsm" onclick="resetW()">Reset defaults</button>
+        <button class="btn bp" onclick="applyW()">Apply & recalculate queue</button>
+      </div>
+      <div style="margin-top:14px">
+        <div style="font-size:11px;color:#718096;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">Presets</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn bs bsm" onclick="setP(40,25,20,15)">Default (balanced)</button>
+          <button class="btn bs bsm" onclick="setP(55,25,10,10)">Production-heavy</button>
+          <button class="btn bs bsm" onclick="setP(30,25,35,10)">Fast-fill (trickle)</button>
+          <button class="btn bs bsm" onclick="setP(35,25,15,25)">Multi-state focus</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">What each weight does</div>
+      <div style="font-size:12px;color:#4a5568;line-height:1.9">
+        <p><strong>Production (40% default)</strong> — ALP gross normalized 0–100 within the agent's own tier group. Rewards high performers without punishing lower tiers.</p>
+        <p style="margin-top:8px"><strong>Tier Bonus (25% default)</strong> — T1=100, T2=80, T3=60, T4=40, T5=20. Ensures higher tiers always have baseline priority.</p>
+        <p style="margin-top:8px"><strong>Fulfillment Need (20% default)</strong> — (Allotted − Received) ÷ Allotted × 100. Agents furthest behind their allotment float up naturally as daily leads arrive. Self-correcting.</p>
+        <p style="margin-top:8px"><strong>State Coverage (15% default)</strong> — Sum of ALP-per-lead for each licensed state. NY ($70/lead) and MA ($46/lead) score higher. Rewards multi-state licensing.</p>
+      </div>
+      <div class="wb" style="margin-top:12px"><strong>Referral multiplier</strong> is applied after PSF, not a weight. Quota met = ×1.0. Missed = ×0.5. Managed on Redemptions tab.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PLAYBOOK
+══════════════════════════════════════ -->
+<div class="panel" id="panel-playbook">
+  <div class="card">
+    <div class="card-title">Monthly coordinator checklist</div>
+    <div style="font-size:13px;color:#4a5568;line-height:2.2">
+      <div>☐ <strong>Export HO report to CSV.</strong> Open in Excel, delete extra rows, match column headers to template. Save as CSV.</div>
+      <div>☐ <strong>Upload CSV on the Monthly Upload tab.</strong> Preview auto-calculated tiers, click Apply.</div>
+      <div>☐ <strong>Reset Leads Received to 0</strong> at the start of each new 2-week pack period (column in CSV or inline in queue).</div>
+      <div>☐ <strong>Check Redemptions tab.</strong> Restore any agents whose 2-month referral average now qualifies.</div>
+      <div>☐ <strong>Add new agents individually</strong> via the form at the bottom of the Agent Queue tab (for mid-month additions).</div>
+      <div>☐ <strong>Graduate F4 agents</strong> on the F4 tab once month 4 is confirmed.</div>
+      <div>☐ <strong>Run daily allocation</strong> each morning on the Lead Allocation tab.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Daily distribution — step by step</div>
+    <div class="step"><div class="stepn">1</div><div class="stepb"><strong>Get daily inventory from HO</strong> — leads available by state and type.</div></div>
+    <div class="step"><div class="stepn">2</div><div class="stepb"><strong>Enter into Lead Allocation tab</strong> and click Run. System works down PSF queue matching state to licensed agents.</div></div>
+    <div class="step"><div class="stepn">3</div><div class="stepb"><strong>Distribute as shown.</strong> Update each agent's Leads Received count — this lowers their fulfillment score and naturally adjusts tomorrow's queue.</div></div>
+    <div class="step"><div class="stepn">4</div><div class="stepb"><strong>Unmatched leads</strong> (no licensed agent in that state within 48hrs) → orphaned vendor leads for Under $3K agents.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Responding to complaints</div>
+    <table>
+      <thead><tr><th style="width:36%">Complaint</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td>"Why did [X] get POS and I didn't?"</td><td>POS is Tier 1 & 2 only. Within that pool, PSF determines order. Your score is [X]. Agent [X] scored higher on [component]. Here is your exact breakdown.</td></tr>
+        <tr><td>"My allotment was cut and it's unfair"</td><td>Quota for your tier is [N]. You sold [M] this period. Per SOP: missed quota = 50% quantity reduction. Quality unchanged. Hit [N−M] more to restore via Redemptions tab.</td></tr>
+        <tr><td>"I have more licenses — why fewer leads?"</td><td>State coverage is 15% of PSF. Your states contribute $X avg per routed lead. When inventory arrives from those states, you're matched by PSF rank — higher-ranked agents fill first.</td></tr>
+        <tr><td>"That agent is newer and got higher tier"</td><td>Tiers are based on ALP rank within the qualifying pool — top 20% each group. Tenure is not a factor. Here is the full ranked list.</td></tr>
+        <tr><td>"The distribution person is biased"</td><td>The coordinator does not make individual decisions. The PSF formula does. Here is your score breakdown — every number comes from your ALP report and referral log.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     GITHUB / SHARE ONLINE
+══════════════════════════════════════ -->
+<div class="panel" id="panel-github">
+  <div class="ib"><strong>This is a single HTML file — no server or coding knowledge required.</strong> Follow the steps below to put it online so your whole team can access it from any browser via a link. Everything is free.</div>
+
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-title">Option A — GitHub Pages (recommended, free, permanent link)</div>
+
+        <div class="gh-step">
+          <div class="gh-num">1</div>
+          <div class="gh-body"><strong>Create a free GitHub account</strong><br>Go to <a href="https://github.com" target="_blank" style="color:#3182ce">github.com</a> and click Sign Up. Use any email. It's completely free.</div>
+        </div>
+        <div class="gh-step">
+          <div class="gh-num">2</div>
+          <div class="gh-body"><strong>Create a new repository</strong><br>After logging in, click the green <code>New</code> button (top left). Name it something like <code>serur-leads</code>. Set it to <strong>Public</strong>. Check "Add a README file". Click <strong>Create repository</strong>.</div>
+        </div>
+        <div class="gh-step">
+          <div class="gh-num">3</div>
+          <div class="gh-body"><strong>Upload your HTML file</strong><br>Inside the repository, click <code>Add file</code> → <code>Upload files</code>. Drag and drop your <code>Serur_Lead_Distribution_Engine_v4.html</code> file. <strong>Important:</strong> rename it to exactly <code>index.html</code> before uploading (just rename the file on your computer first). Click <strong>Commit changes</strong>.</div>
+        </div>
+        <div class="gh-step">
+          <div class="gh-num">4</div>
+          <div class="gh-body"><strong>Turn on GitHub Pages</strong><br>Click <code>Settings</code> (top menu of your repo) → scroll down to <code>Pages</code> (left sidebar). Under "Source", select <code>Deploy from a branch</code>. Set Branch to <code>main</code> and folder to <code>/ (root)</code>. Click <strong>Save</strong>.</div>
+        </div>
+        <div class="gh-step">
+          <div class="gh-num">5</div>
+          <div class="gh-body"><strong>Get your link</strong><br>Wait 1–2 minutes, then refresh the Pages settings page. Your link will appear — it looks like: <code>https://yourusername.github.io/serur-leads</code>. Share this with your team. Anyone with the link can open it.</div>
+        </div>
+        <div class="gh-step">
+          <div class="gh-num">6</div>
+          <div class="gh-body"><strong>Updating in the future</strong><br>When you have a new version, go back to your repository, click on <code>index.html</code>, click the pencil ✏️ icon, delete the content, paste the new content, and click <strong>Commit changes</strong>. The link stays the same forever.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title">Option B — Netlify Drop (fastest, no account needed)</div>
+        <div style="font-size:12px;color:#4a5568;line-height:1.8;margin-bottom:12px">
+          This takes under 60 seconds and gives you a live URL immediately. The downside is links expire after a while unless you create a free account.
+        </div>
+        <div class="gh-step"><div class="gh-num">1</div><div class="gh-body"><strong>Go to netlify.com/drop</strong><br>Open <a href="https://app.netlify.com/drop" target="_blank" style="color:#3182ce">app.netlify.com/drop</a> in your browser.</div></div>
+        <div class="gh-step"><div class="gh-num">2</div><div class="gh-body"><strong>Rename the file</strong><br>Rename your HTML file to <code>index.html</code> on your computer first.</div></div>
+        <div class="gh-step"><div class="gh-num">3</div><div class="gh-body"><strong>Drag and drop</strong><br>Drag the file into the big drop zone on the Netlify page. Wait about 10 seconds.</div></div>
+        <div class="gh-step"><div class="gh-num">4</div><div class="gh-body"><strong>Copy your link</strong><br>Netlify gives you a random URL like <code>happy-name-abc123.netlify.app</code>. Share it with your team.</div></div>
+
+        <div class="card-title" style="margin-top:16px">About the Google Drive issue</div>
+        <div style="font-size:12px;color:#4a5568;line-height:1.7">
+          When you upload an HTML file to Google Drive and open it, Drive shows you the raw code text instead of running it. This is a security feature — Google Drive doesn't execute HTML files. <strong>The solution is to use GitHub Pages or Netlify</strong> instead, which are designed to serve HTML exactly like a website. For sharing the file itself (not as a live tool), Drive works fine — just right-click → Download.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Option C — email the file directly (simplest of all)</div>
+        <div style="font-size:12px;color:#4a5568;line-height:1.7">
+          If you only need to share with a few people internally, just email the <code>.html</code> file as an attachment. They download it, double-click it, and it opens in their browser instantly — no internet connection required, no setup. This is the quickest option for a small team.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ════════════════════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════════════════════
+const STATE_COLS=['MA','NY','RI','TX','SC','MS','AR','TN','LA','OH','IN','CA'];
+const STATE_ALP={NY:70.17,MA:46.16,MS:33.72,LA:27.53,TX:25.98,SC:13.10,OH:9.56,TN:4.06,AR:14.74,IN:11.91,CA:16.87,RI:10.0};
+const ALLOTMENT={'Tier 1':250,'Tier 2':200,'Tier 3':150,'Tier 4':100,'Tier 5':75,'Under $3K':0,'F4':0};
+const TIER_BONUS_V={'Tier 1':100,'Tier 2':80,'Tier 3':60,'Tier 4':40,'Tier 5':20,'Under $3K':0,'F4':0};
+const QUOTA={'Tier 1':6,'Tier 2':5,'Tier 3':4,'Tier 4':3,'Tier 5':2,'Under $3K':0,'F4':0};
+const LEAD_TYPES={'Tier 1':['POS','Globe','Union','CSK','Will Kit','DCard'],'Tier 2':['POS','Globe','Union','CSK','Will Kit','DCard'],'Tier 3':['Globe','CSK','Will Kit'],'Tier 4':['Globev2','CSK','Will Kit'],'Tier 5':['Globev2','CSK','Will Kit'],'Under $3K':['Orphaned VN'],'F4':['New','F30']};
+const TIER_ACCESS={pos:['Tier 1','Tier 2'],globe:['Tier 1','Tier 2','Tier 3'],union:['Tier 1','Tier 2'],csk:['Tier 1','Tier 2','Tier 3','Tier 4','Tier 5'],willkit:['Tier 1','Tier 2','Tier 3','Tier 4','Tier 5']};
+const TIER_COLORS={'Tier 1':'#3182ce','Tier 2':'#38a169','Tier 3':'#d97706','Tier 4':'#e53e3e','Tier 5':'#805ad5','Under $3K':'#a0aec0','F4':'#c05621'};
+
+// ════════════════════════════════════════════════════════════
+// AUTO TIER CALCULATION
+// ════════════════════════════════════════════════════════════
+function autoCalculateTiers(agentList) {
+  // F4 agents stay as F4
+  const f4 = agentList.filter(a => a.tier === 'F4' || a.f4month);
+  // Qualifying agents: ALP >= 3000, not F4
+  const qualifying = agentList.filter(a => !a.f4month && a.tier !== 'F4' && a.gross >= 3000);
+  // Under 3K
+  const under = agentList.filter(a => !a.f4month && a.tier !== 'F4' && a.gross < 3000);
+
+  // Sort qualifying descending by ALP
+  qualifying.sort((a,b) => b.gross - a.gross);
+  const n = qualifying.length;
+
+  qualifying.forEach((a, i) => {
+    const pct = (i / n) * 100;
+    if      (pct < 20)  a.tier = 'Tier 1';
+    else if (pct < 40)  a.tier = 'Tier 2';
+    else if (pct < 60)  a.tier = 'Tier 3';
+    else if (pct < 80)  a.tier = 'Tier 4';
+    else                a.tier = 'Tier 5';
+  });
+
+  under.forEach(a => { a.tier = 'Under $3K'; });
+  f4.forEach(a => { a.tier = 'F4'; });
+
+  return agentList;
+}
+
+// ════════════════════════════════════════════════════════════
+// AGENT DATA
+// ════════════════════════════════════════════════════════════
+let agents = [
+  {name:'SAVINO JENNIFER V',    gross:32878.56,states:['MA'],                     refs:6,  rcvd:250,refMult:1},
+  {name:'WHARTON COURTNEY E',   gross:16249.31,states:['NY'],                     refs:0,  rcvd:250,refMult:0.5},
+  {name:'DOYLE NATHAN F',       gross:15710,   states:['NY','TX'],                refs:8,  rcvd:180,refMult:1},
+  {name:'SLONE RYAN H',         gross:14749.56,states:['NY'],                     refs:17, rcvd:120,refMult:1},
+  {name:'SULLAM JULIANNE S',    gross:11936,   states:['NY'],                     refs:3,  rcvd:100,refMult:0.5},
+  {name:'GOGIDZE GIORGI',       gross:11883.84,states:['NY'],                     refs:11, rcvd:90, refMult:1},
+  {name:'MOORES JUSTIN I',      gross:10531.68,states:['MA','TX'],                refs:5,  rcvd:200,refMult:0.5},
+  {name:'TERRERO RUBEN M',      gross:10401.84,states:['MA','TX','SC','MS','LA'], refs:5,  rcvd:150,refMult:0.5},
+  {name:'FENNELLY PATRICIA L',  gross:10301,   states:['MA','TX'],                refs:6,  rcvd:250,refMult:1},
+  {name:'MONACO ANTHONY',       gross:10256.52,states:['NY'],                     refs:7,  rcvd:100,refMult:1},
+  {name:'KELMAN DYLAN L',       gross:10251.24,states:['NY'],                     refs:6,  rcvd:80, refMult:1},
+  {name:'PAPLIN GRANT',         gross:10158,   states:['NY'],                     refs:3,  rcvd:0,  refMult:0.5},
+  {name:'BLACK TANYA J',        gross:10080,   states:['MA','TX'],                refs:3,  rcvd:100,refMult:0.5},
+  {name:'ROSS CHRISTOPHER M',   gross:9511.68, states:['MA'],                     refs:5,  rcvd:150,refMult:1},
+  {name:'ROBERTS SHANNON L',    gross:9347.97, states:['MA'],                     refs:6,  rcvd:100,refMult:1},
+  {name:'RUDOLPH CHERYL',       gross:9178.92, states:['NY'],                     refs:3,  rcvd:75, refMult:0.5},
+  {name:'JONES VERDA M',        gross:8891.76, states:['MA','TX'],                refs:4,  rcvd:100,refMult:1},
+  {name:'GABRANSKI PETER J',    gross:8680.64, states:['MA','RI','SC','CA'],      refs:12, rcvd:80, refMult:1},
+  {name:'ADAMS VALERIECOLES',   gross:8421,    states:['MA','TX','TN','OH','IN'], refs:6,  rcvd:60, refMult:1},
+  {name:'DRUMMOND SAMUEL',      gross:8307,    states:['NY','TX'],                refs:1,  rcvd:40, refMult:0.5},
+  {name:'WARD JULIUS T JR',     gross:7948.44, states:['MA','TX'],                refs:8,  rcvd:50, refMult:1},
+  {name:'MARSHALL MOSES L',     gross:6569.16, states:['TX','MS','OH'],           refs:2,  rcvd:100,refMult:0.5},
+  {name:'KLINE NICOLE A',       gross:6186,    states:['NY'],                     refs:3,  rcvd:50, refMult:1},
+  {name:'DAVIS SHELIMETRA D',   gross:6122.16, states:['TX','SC'],                refs:0,  rcvd:40, refMult:0.5},
+  {name:'MINTO PATRICK N',      gross:6080.64, states:['MA','RI','TX','IN'],      refs:4,  rcvd:60, refMult:1},
+  {name:'TULL PETICIA',         gross:5888.52, states:['TX','LA','OH'],           refs:3,  rcvd:50, refMult:1},
+  {name:'BECKHAM AARON L',      gross:5619.72, states:['MA','TX'],                refs:6,  rcvd:0,  refMult:1},
+  {name:'HARDY KEVIN M',        gross:5564.21, states:['NY'],                     refs:4,  rcvd:40, refMult:1},
+  {name:'TEIXEIRA ROSA M',      gross:5329.8,  states:['MA','TX'],                refs:6,  rcvd:70, refMult:1},
+  {name:'PULLING JADE I',       gross:5031.24, states:['NY'],                     refs:0,  rcvd:20, refMult:0.5},
+  {name:'FRANKLYN RAVEEN',      gross:4517.04, states:['NY','TX'],                refs:4,  rcvd:30, refMult:1},
+  {name:'RIVAS BENITO R',       gross:4488.6,  states:['MA','TX','SC'],           refs:3,  rcvd:40, refMult:1},
+  {name:'LOUIS OLIVIER',        gross:4359.6,  states:['MA','TX','MS','OH'],      refs:4,  rcvd:50, refMult:1},
+  {name:'MURPHY VICTORIA E',    gross:4318.92, states:['MA','TX'],                refs:2,  rcvd:30, refMult:1},
+  {name:'RILEY YASMIN J',       gross:3801.48, states:['NY'],                     refs:0,  rcvd:20, refMult:0.5},
+  {name:'RUBALCABA ALONZO',     gross:3133.92, states:['MA','RI','SC','LA','CA'], refs:0,  rcvd:10, refMult:0.5},
+  {name:'SANCHEZ CITO T',       gross:3113.88, states:['TX','SC','OH'],           refs:1,  rcvd:30, refMult:0.5},
+  {name:'SIERRA PABLO A',       gross:2859.6,  states:['NY'],                     refs:1,  rcvd:40, refMult:0.5},
+  {name:'WILLIAMS ASHLEY B',    gross:2825.28, states:['MA','TX','MS','OH'],      refs:1,  rcvd:50, refMult:0.5},
+  {name:'ALLEN ADORIA A',       gross:1361.16, states:['MA','TX','MS','OH'],      refs:1,  rcvd:30, refMult:0.5},
+  {name:'BROWN AARON A',        gross:1186.92, states:['NY'],                     refs:1,  rcvd:20, refMult:0.5},
+  {name:'HOLLEK ELIZABETH M',   gross:2508.84, states:['MA','TX','MS','OH'],      refs:0,  rcvd:0,  refMult:1},
+  {name:'HILL DONNA J',         gross:2160.12, states:['MA','TX'],                refs:0,  rcvd:0,  refMult:1},
+  {name:'BURNS GENTRY T',       gross:2298,    states:['NY'],                     refs:0,  rcvd:0,  refMult:1},
+  {name:'HOLDEN EDWARD A',      gross:1197,    states:['TX'],                     refs:0,  rcvd:0,  refMult:1},
+  {name:'IVEY BRYAN',           gross:1768.92, states:['MA','TX'],                refs:0,  rcvd:0,  refMult:1},
+  {name:'RODRIGUEZ ROSEDALY',   gross:1364.88, states:['MA','TX','SC'],           refs:0,  rcvd:50, refMult:1,f4month:2,f4notes:'Month 2 — on track'},
+  {name:'MURAT MARJORY',        gross:1029.12, states:['MA','TX','TN','OH','IN'], refs:0,  rcvd:0,  refMult:1,f4month:1,f4notes:'Month 1 — below $1,500'},
+  {name:'GARDNER CODY E',       gross:0,       states:['MA','TX','SC','MS','TN','OH','IN'],refs:0,rcvd:0,refMult:1,f4month:1,f4notes:'Month 1 — new'},
+];
+
+// Run auto-tier on load
+autoCalculateTiers(agents);
+
+let W = {prod:40,tier:25,fill:20,state:15};
+let resolvedLog = [];
+let scored = [];
+let pendingUpload = null;
+const currentPeriod = 'March 2026';
+
+// ════════════════════════════════════════════════════════════
+// PSF
+// ════════════════════════════════════════════════════════════
+function calcPSF() {
+  const tg = {};
+  agents.forEach(a=>{if(!tg[a.tier])tg[a.tier]=[];tg[a.tier].push(Math.max(a.gross,0));});
+  scored = agents.map(a=>{
+    const g=tg[a.tier]||[0],mn=Math.min(...g),mx=Math.max(...g);
+    const prod=mx===mn?50:((Math.max(a.gross,0)-mn)/(mx-mn))*100;
+    const allot=ALLOTMENT[a.tier]||0;
+    const fill=allot>0?Math.max(0,(allot-(a.rcvd||0))/allot*100):0;
+    const stRaw=(a.states||[]).reduce((s,st)=>s+(STATE_ALP[st]||0),0);
+    const stCov=Math.min(100,stRaw/1.5);
+    const raw=prod*(W.prod/100)+(TIER_BONUS_V[a.tier]||0)*(W.tier/100)+fill*(W.fill/100)+stCov*(W.state/100);
+    const q=QUOTA[a.tier]||0;
+    const refsMet=q===0||(a.refs||0)>=q;
+    return {...a,prodScore:Math.round(prod*10)/10,fillNeed:Math.round(fill*10)/10,stCov:Math.round(stCov*10)/10,quota:q,refsMet,psf:Math.round(raw*(a.refMult||1)*10)/10};
+  }).sort((a,b)=>b.psf-a.psf).map((a,i)=>({...a,rank:i+1}));
+}
+
+function recompute(){calcPSF();renderDash();renderStats();renderQueue();}
+
+// ════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════
+function tb(t){const m={'Tier 1':'t1','Tier 2':'t2','Tier 3':'t3','Tier 4':'t4','Tier 5':'t5','Under $3K':'tu','F4':'tf4'};return `<span class="tb ${m[t]||'tu'}">${t}</span>`;}
+function lps(t){return(LEAD_TYPES[t]||[]).map(l=>{const c=l==='POS'?'pos':l.startsWith('Globe')?'globe':l==='Union'?'union':l==='CSK'?'csk':l.includes('Will')?'wk':'';return `<span class="lp ${c}">${l}</span>`;}).join('');}
+function sts(s){return(s||[]).map(x=>`<span class="st">${x}</span>`).join('');}
+function bar(v,col='#3182ce'){return `<div class="bw"><div class="bbg"><div class="bf" style="width:${Math.min(100,v)}%;background:${col}"></div></div><strong style="font-size:11px">${v}</strong></div>`;}
+function fmt$(n){return'$'+n.toLocaleString(undefined,{maximumFractionDigits:0});}
+
+// ════════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════════
+function goTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+  if(id==='redemption')renderRedemption();
+  if(id==='f4')renderF4();
+}
+
+// ════════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════════
+function renderStats(){
+  const q=scored.filter(a=>a.tier!=='Under $3K'&&a.tier!=='F4');
+  const cuts=scored.filter(a=>a.refMult<1&&a.tier!=='Under $3K'&&a.tier!=='F4');
+  document.getElementById('hdr-period').textContent=currentPeriod;
+  document.getElementById('hdr-count').textContent=`${scored.length} agents`;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="sc"><div class="lbl">Qualifying (T1–5)</div><div class="val">${q.length}</div><div class="sub">agents over $3K</div></div>
+    <div class="sc"><div class="lbl">F4 agents</div><div class="val">${scored.filter(a=>a.tier==='F4').length}</div><div class="sub">first 4 months</div></div>
+    <div class="sc"><div class="lbl">Under $3K</div><div class="val">${scored.filter(a=>a.tier==='Under $3K').length}</div><div class="sub">orphaned VN only</div></div>
+    <div class="sc"><div class="lbl">Allotment cuts</div><div class="val" style="color:#e53e3e">${cuts.length}</div><div class="sub">ref quota missed</div></div>
+    <div class="sc"><div class="lbl">Multi-state</div><div class="val">${scored.filter(a=>(a.states||[]).length>1).length}</div><div class="sub">2+ licenses</div></div>
+    <div class="sc"><div class="lbl">Total allotment</div><div class="val">${q.reduce((s,a)=>s+(ALLOTMENT[a.tier]||0),0).toLocaleString()}</div><div class="sub">per 2-wk pack</div></div>
+  `;
+}
+
+function renderDash(){
+  const tiers=['Tier 1','Tier 2','Tier 3','Tier 4','Tier 5','Under $3K','F4'];
+  document.getElementById('dash-tiers').innerHTML=tiers.map(t=>{
+    const n=scored.filter(a=>a.tier===t).length;
+    const pct=scored.length?Math.round(n/scored.length*100):0;
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+      <div style="width:85px;font-size:12px;color:#4a5568">${t}</div>
+      <div style="flex:1;background:#f0f0f0;border-radius:3px;height:15px"><div style="width:${pct}%;background:${TIER_COLORS[t]};height:15px;border-radius:3px"></div></div>
+      <div style="width:65px;font-size:12px;text-align:right;font-weight:600">${n} agent${n!==1?'s':''}</div>
+    </div>`;
+  }).join('');
+
+  const ltData=[{n:'Globe/POS (Final Expense)',v:39.81,c:'#3182ce'},{n:'Life',v:52.58,c:'#805ad5'},{n:'Lapsed Policy',v:23.47,c:'#dd6b20'},{n:'Will Kit',v:16.00,c:'#38a169'},{n:'CSK',v:13.38,c:'#d97706'}];
+  const mx=Math.max(...ltData.map(d=>d.v));
+  document.getElementById('dash-lt').innerHTML=ltData.map(d=>`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+      <div style="width:170px;font-size:12px;color:#4a5568">${d.n}</div>
+      <div style="flex:1;background:#f0f0f0;border-radius:3px;height:15px"><div style="width:${Math.round(d.v/mx*100)}%;background:${d.c};height:15px;border-radius:3px"></div></div>
+      <div style="width:65px;font-size:12px;text-align:right;font-weight:600">$${d.v}/lead</div>
+    </div>`).join('');
+
+  // Tier calc preview
+  const q=agents.filter(a=>!a.f4month&&a.tier!=='F4'&&a.gross>=3000).sort((a,b)=>b.gross-a.gross);
+  const n=q.length;
+  const cuts=[Math.ceil(n*0.2),Math.ceil(n*0.4),Math.ceil(n*0.6),Math.ceil(n*0.8),n];
+  const tierNames=['Tier 1','Tier 2','Tier 3','Tier 4','Tier 5'];
+  document.getElementById('tier-calc-preview').innerHTML=`
+    <p style="font-size:12px;color:#718096;margin-bottom:12px">${n} qualifying agents (≥$3K). Split into 5 groups of ~${Math.round(n/5)} each.</p>
+    <div>${tierNames.map((t,i)=>{
+      const from=i===0?0:cuts[i-1];
+      const to=cuts[i];
+      const grp=q.slice(from,to);
+      if(!grp.length) return '';
+      return `<div class="tier-preview-row" style="background:${['#ebf8ff','#f0fff4','#fffff0','#fff5f5','#faf5ff'][i]}">
+        ${tb(t)}
+        <span style="font-size:12px;color:#4a5568;flex:1">${grp.length} agents — ${fmt$(grp[grp.length-1].gross)} to ${fmt$(grp[0].gross)}</span>
+        <span style="font-size:11px;color:#718096">${ALLOTMENT[t]} leads/2wk</span>
+      </div>`;
+    }).join('')}</div>
+    <div style="margin-top:8px;font-size:12px;color:#718096">${agents.filter(a=>!a.f4month&&a.gross<3000).length} agents under $3K → Under $3K track. ${agents.filter(a=>a.f4month).length} F4 agents → F4 track.</div>
+  `;
+}
+
+// ════════════════════════════════════════════════════════════
+// CSV UPLOAD
+// ════════════════════════════════════════════════════════════
+function downloadTemplate(){
+  const rows=[
+    ['Name','ALP_Gross','States','Refs_Sold','Leads_Received','F4_Month','Notes'],
+    ['EXAMPLE AGENT A','12500','NY,MA','5','100','',''],
+    ['EXAMPLE AGENT B','4200','TX','2','30','',''],
+    ['EXAMPLE AGENT C','1800','NY','1','0','2','Month 2 on track'],
+    ['EXAMPLE AGENT D','800','MA,TX','0','0','',''],
+  ];
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='Serur_Agent_Template.csv';a.click();
+  URL.revokeObjectURL(url);
+}
+
+function handleDrop(e){
+  e.preventDefault();document.getElementById('upload-zone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];if(f)handleFileUpload(f);
+}
+
+function handleFileUpload(file){
+  if(!file||!file.name.endsWith('.csv')){
+    document.getElementById('upload-feedback').innerHTML='<span style="color:#e53e3e">Please upload a .csv file.</span>';return;
+  }
+  const reader=new FileReader();
+  reader.onload=e=>parseCSV(e.target.result);
+  reader.readAsText(file);
+}
+
+function parseCSV(text){
+  const lines=text.trim().split('\n').filter(l=>l.trim());
+  if(lines.length<2){document.getElementById('upload-feedback').innerHTML='<span style="color:#e53e3e">CSV appears empty.</span>';return;}
+
+  // Parse header
+  const header=lines[0].split(',').map(h=>h.replace(/"/g,'').trim().toLowerCase().replace(/ /g,'_'));
+  const col=n=>header.indexOf(n);
+
+  const parsed=[];
+  const errors=[];
+
+  for(let i=1;i<lines.length;i++){
+    const parts=parseCsvLine(lines[i]);
+    const name=(parts[col('name')]||'').replace(/"/g,'').trim().toUpperCase();
+    if(!name||name.startsWith('EXAMPLE'))continue;
+    const gross=parseFloat((parts[col('alp_gross')]||'0').replace(/"/g,''))||0;
+    const stRaw=(parts[col('states')]||'').replace(/"/g,'').trim().toUpperCase();
+    const states=stRaw?stRaw.split(',').map(s=>s.trim()).filter(Boolean):[];
+    const refs=parseInt((parts[col('refs_sold')]||'0').replace(/"/g,''))||0;
+    const rcvd=parseInt((parts[col('leads_received')]||'0').replace(/"/g,''))||0;
+    const f4m=parseInt((parts[col('f4_month')]||'').replace(/"/g,''))||0;
+    const notes=(parts[col('notes')]||'').replace(/"/g,'').trim();
+    parsed.push({name,gross,states,refs,rcvd,refMult:1,f4month:f4m||undefined,f4notes:f4m?notes:undefined,notes:!f4m?notes:undefined});
+  }
+
+  if(parsed.length===0){document.getElementById('upload-feedback').innerHTML='<span style="color:#e53e3e">No valid agents found. Check column headers match the template.</span>';return;}
+
+  // Run auto-tier on parsed data
+  autoCalculateTiers(parsed);
+
+  // Auto-set refMult based on refs vs quota
+  parsed.forEach(a=>{
+    const q=QUOTA[a.tier]||0;
+    if(q>0&&a.refs<q)a.refMult=0.5;
+  });
+
+  pendingUpload=parsed;
+  renderUploadPreview(parsed);
+  document.getElementById('upload-feedback').innerHTML=`<span style="color:#276749">✓ Parsed ${parsed.length} agents successfully. Review tiers below and click Apply.</span>`;
+}
+
+function parseCsvLine(line){
+  const result=[];let cur='';let inQ=false;
+  for(let i=0;i<line.length;i++){
+    if(line[i]==='"')inQ=!inQ;
+    else if(line[i]===','&&!inQ){result.push(cur);cur='';}
+    else cur+=line[i];
+  }
+  result.push(cur);return result;
+}
+
+function renderUploadPreview(parsed){
+  const tierGroups={'Tier 1':[],'Tier 2':[],'Tier 3':[],'Tier 4':[],'Tier 5':[],'Under $3K':[],'F4':[]};
+  parsed.forEach(a=>{ if(tierGroups[a.tier]) tierGroups[a.tier].push(a); });
+
+  let html='';
+  Object.entries(tierGroups).forEach(([t,grp])=>{
+    if(!grp.length)return;
+    html+=`<div style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${tb(t)}<span style="font-size:12px;color:#718096">${grp.length} agents · ${ALLOTMENT[t]||0} leads/2wk</span></div>
+      <div style="max-height:120px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;padding:4px 0">
+        ${grp.map(a=>`<div style="display:flex;justify-content:space-between;padding:4px 10px;font-size:11px;border-bottom:1px solid #f0f4f8">
+          <span style="font-weight:600">${a.name}</span>
+          <span style="color:#718096">${fmt$(a.gross)} · ${(a.states||[]).join(',')||'—'} · ${a.refs||0} refs</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('upload-preview').innerHTML=html;
+  document.getElementById('upload-apply-row').style.display='block';
+}
+
+function applyUpload(){
+  if(!pendingUpload)return;
+  // Preserve existing refMult for agents carried over (don't reset manual redemptions)
+  pendingUpload.forEach(nu=>{
+    const existing=agents.find(a=>a.name===nu.name);
+    if(existing&&existing.refMult<1&&nu.refMult===1){
+      // keep existing cut if it was manually set
+      nu.refMult=existing.refMult;
+    }
+  });
+  agents=pendingUpload;
+  pendingUpload=null;
+  recompute();
+  document.getElementById('upload-apply-row').style.display='none';
+  document.getElementById('upload-feedback').innerHTML='<span style="color:#276749;font-weight:600">✓ Agent list updated. Queue recalculated with auto-calculated tiers.</span>';
+  // Switch to queue tab
+  setTimeout(()=>{document.querySelector('.tab:nth-child(3)').click();},800);
+}
+
+function cancelUpload(){
+  pendingUpload=null;
+  document.getElementById('upload-preview').innerHTML='<p style="font-size:12px;color:#a0aec0;padding:8px 0">Upload cancelled.</p>';
+  document.getElementById('upload-apply-row').style.display='none';
+  document.getElementById('upload-feedback').innerHTML='';
+}
+
+// ════════════════════════════════════════════════════════════
+// AGENT QUEUE
+// ════════════════════════════════════════════════════════════
+function renderQueue(){
+  const search=(document.getElementById('q-search').value||'').toLowerCase();
+  const tierF=document.getElementById('q-tier').value;
+  const stateF=document.getElementById('q-state').value;
+  const refF=document.getElementById('q-ref').value;
+
+  let data=scored.filter(a=>a.tier!=='F4');
+  if(search)data=data.filter(a=>a.name.toLowerCase().includes(search));
+  if(tierF)data=data.filter(a=>a.tier===tierF);
+  if(stateF)data=data.filter(a=>(a.states||[]).includes(stateF));
+  if(refF==='met')data=data.filter(a=>a.refsMet);
+  if(refF==='missed')data=data.filter(a=>!a.refsMet&&a.tier!=='Under $3K');
+  document.getElementById('q-count').textContent=`${data.length} agents`;
+
+  document.getElementById('queue-tbody').innerHTML=data.map(a=>{
+    const isCut=a.refMult<1&&a.tier!=='Under $3K';
+    const refCell=a.tier==='Under $3K'?'—':
+      a.refsMet?`<span class="fl fl-g">MET ${a.refs}/${a.quota}</span>`:
+      `<span class="fl fl-r">CUT ${a.refs}/${a.quota} <button class="btn bg bsm" style="margin-left:4px" onclick="restoreRef('${a.name}')">Restore</button></span>`;
+    return `<tr style="${isCut?'background:#fff8f8':''}">
+      <td style="font-weight:700;color:#3182ce;text-align:center">#${a.rank}</td>
+      <td style="font-weight:600;white-space:nowrap;font-size:12px">${a.name}</td>
+      <td>${tb(a.tier)}</td>
+      <td class="ec"><input type="number" value="${a.gross}" onblur="editA('${a.name}','gross',this.value)" style="width:85px"></td>
+      <td>${sts(a.states)}</td>
+      <td>${bar(a.psf,'#3182ce')}</td>
+      <td style="font-size:11px">${a.prodScore}%</td>
+      <td style="font-size:11px">${a.fillNeed}%</td>
+      <td style="font-size:11px">${a.stCov}</td>
+      <td><strong>${ALLOTMENT[a.tier]||0}</strong>/2wk</td>
+      <td class="ec"><input type="number" value="${a.rcvd||0}" onblur="editA('${a.name}','rcvd',this.value)" style="width:55px"></td>
+      <td class="ec"><input type="number" value="${a.refs||0}" onblur="editA('${a.name}','refs',this.value)" style="width:45px"></td>
+      <td>${refCell}</td>
+      <td>${lps(a.tier)}</td>
+      <td><button class="btn bd bsm" onclick="removeA('${a.name}')">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function editA(name,field,val){
+  const a=agents.find(x=>x.name===name);if(!a)return;
+  a[field]=parseFloat(val)||0;
+  const q=QUOTA[a.tier]||0;
+  if(q>0&&a.refs<q)a.refMult=0.5;
+  recompute();
+}
+
+function removeA(name){
+  if(!confirm(`Remove ${name}?`))return;
+  agents=agents.filter(a=>a.name!==name);recompute();
+}
+
+function addAgent(){
+  const name=document.getElementById('n-name').value.trim().toUpperCase();
+  const gross=parseFloat(document.getElementById('n-gross').value)||0;
+  const refs=parseInt(document.getElementById('n-refs').value)||0;
+  const stRaw=document.getElementById('n-states').value.trim().toUpperCase();
+  const states=stRaw?stRaw.split(',').map(s=>s.trim()).filter(Boolean):[];
+  const rcvd=parseInt(document.getElementById('n-rcvd').value)||0;
+  const tierOverride=document.getElementById('n-tier-override').value;
+  const msg=document.getElementById('add-msg');
+  if(!name){msg.innerHTML='<span style="color:#e53e3e">Name required.</span>';return;}
+  if(agents.find(a=>a.name===name)){msg.innerHTML='<span style="color:#e53e3e">Agent already exists.</span>';return;}
+  const agent={name,gross,states,refs,rcvd,refMult:1,tier:tierOverride||'Tier 5',f4month:tierOverride==='F4'?1:undefined,f4notes:tierOverride==='F4'?'Month 1 — new':undefined};
+  if(!tierOverride) autoCalculateTiers([...agents,agent]);
+  agents.push(agent);
+  autoCalculateTiers(agents);
+  recompute();
+  msg.innerHTML=`<span style="color:#276749">✓ ${name} added as ${agent.tier}.</span>`;
+  ['n-name','n-gross','n-refs','n-states','n-rcvd'].forEach(id=>{document.getElementById(id).value='';});
+  setTimeout(()=>{msg.innerHTML='';},3000);
+}
+
+// ════════════════════════════════════════════════════════════
+// LEAD ALLOCATION
+// ════════════════════════════════════════════════════════════
+function buildInv(){
+  const types=[{k:'pos',l:'POS leads',bg:'#dbeafe'},{k:'globe',l:'Globe leads',bg:'#dcfce7'},{k:'union',l:'Union leads',bg:'#fce7f3'},{k:'csk',l:'CSK leads',bg:'#fef9c3'},{k:'willkit',l:'Will Kit leads',bg:'#ede9fe'}];
+  document.getElementById('inv-inputs').innerHTML=types.map(t=>`
+    <div class="inv-card" style="background:${t.bg}">
+      <div style="font-weight:700;font-size:13px;color:#1a1a2e;margin-bottom:8px">${t.l}</div>
+      ${STATE_COLS.map(s=>`<div class="inv-row"><span>${s}</span><input type="number" min="0" value="0" id="inv-${t.k}-${s}"></div>`).join('')}
+    </div>`).join('');
+}
+
+function clearInv(){
+  ['pos','globe','union','csk','willkit'].forEach(t=>STATE_COLS.forEach(s=>{const el=document.getElementById(`inv-${t}-${s}`);if(el)el.value=0;}));
+  document.getElementById('alloc-out').style.display='none';
+}
+
+function runAllocation(){
+  const types=['pos','globe','union','csk','willkit'];
+  const inv={};
+  types.forEach(t=>{inv[t]={};STATE_COLS.forEach(s=>{inv[t][s]=parseInt(document.getElementById(`inv-${t}-${s}`).value)||0;});});
+  const alloc={};
+  const queue=scored.filter(a=>a.tier!=='Under $3K'&&a.tier!=='F4').sort((a,b)=>b.psf-a.psf);
+  queue.forEach(a=>{alloc[a.name]={pos:0,globe:0,union:0,csk:0,willkit:0};});
+  const unmatched={};
+  types.forEach(t=>{
+    STATE_COLS.forEach(state=>{
+      let rem=inv[t][state];if(!rem)return;
+      const elig=queue.filter(a=>TIER_ACCESS[t].includes(a.tier)&&(a.states||[]).includes(state)&&alloc[a.name][t]<(ALLOTMENT[a.tier]||0));
+      if(!elig.length){unmatched[`${t}:${state}`]=(unmatched[`${t}:${state}`]||0)+rem;return;}
+      elig.forEach(ag=>{
+        if(rem<=0)return;
+        const give=Math.min(Math.ceil(rem/elig.length),rem,ALLOTMENT[ag.tier]-alloc[ag.name][t]);
+        if(give>0){alloc[ag.name][t]+=give;rem-=give;}
+      });
+      if(rem>0)unmatched[`${t}:${state}`]=(unmatched[`${t}:${state}`]||0)+rem;
+    });
+  });
+  const totD=queue.reduce((s,a)=>s+Object.values(alloc[a.name]).reduce((x,v)=>x+v,0),0);
+  const totI=types.reduce((s,t)=>s+STATE_COLS.reduce((ss,st)=>ss+(inv[t][st]||0),0),0);
+  document.getElementById('alloc-summary').textContent=`${totD} of ${totI} leads distributed`;
+  document.getElementById('alloc-tbody').innerHTML=queue.map(a=>{
+    const al=alloc[a.name],tot=al.pos+al.globe+al.union+al.csk+al.willkit;
+    if(!tot)return '';
+    return `<tr><td style="font-weight:700;color:#3182ce">#${a.rank}</td><td style="font-weight:600;font-size:12px;white-space:nowrap">${a.name}</td><td>${tb(a.tier)}</td><td>${a.psf}</td><td>${al.pos||'—'}</td><td>${al.globe||'—'}</td><td>${al.union||'—'}</td><td>${al.csk||'—'}</td><td>${al.willkit||'—'}</td><td><strong>${tot}</strong></td><td>${sts(a.states)}</td></tr>`;
+  }).join('');
+  const umk=Object.keys(unmatched);
+  document.getElementById('unmatch-card').style.display=umk.length?'block':'none';
+  if(umk.length)document.getElementById('unmatch-list').innerHTML=umk.map(k=>{const[t,s]=k.split(':');return `<div style="font-size:12px;padding:5px 0;border-bottom:1px solid #f0f4f8"><span class="st">${s}</span> <span class="lp">${t}</span> — ${unmatched[k]} unmatched</div>`;}).join('');
+  document.getElementById('alloc-out').style.display='block';
+}
+
+// ════════════════════════════════════════════════════════════
+// REDEMPTIONS
+// ════════════════════════════════════════════════════════════
+function restoreRef(name){
+  const a=agents.find(x=>x.name===name);if(!a)return;
+  a.refMult=1;
+  resolvedLog.push({name,when:new Date().toLocaleDateString(),note:'Referral quota met — full allotment restored'});
+  recompute();renderRedemption();
+}
+
+function renderRedemption(){
+  const cuts=agents.filter(a=>a.refMult<1&&a.tier!=='Under $3K'&&a.tier!=='F4');
+  document.getElementById('cut-badge').textContent=cuts.length;
+  document.getElementById('cut-list').innerHTML=cuts.length===0
+    ?'<p style="font-size:12px;color:#a0aec0;padding:8px 0">No agents on reduced allotment. ✓</p>'
+    :cuts.map(a=>{const q=QUOTA[a.tier]||0,short=q-(a.refs||0);return `<div class="rrow cut"><div><div style="font-weight:700;font-size:13px">${a.name} ${tb(a.tier)}</div><div style="font-size:11px;color:#718096;margin-top:3px">Sold ${a.refs||0} / quota ${q} — short by ${short}. Need ${q*2-(a.refs||0)} total over 2 months to average out.</div></div><button class="btn bg bsm" onclick="restoreRef('${a.name}')">Restore ×1.0</button></div>`;}).join('');
+  const u=agents.filter(a=>a.tier==='Under $3K');
+  document.getElementById('rdmp-sel').innerHTML='<option value="">Select agent…</option>'+u.map(a=>`<option value="${a.name}">${a.name} — ${fmt$(a.gross)}</option>`).join('');
+  document.getElementById('resolved-list').innerHTML=resolvedLog.length===0
+    ?'<p style="font-size:12px;color:#a0aec0">No resolutions logged yet.</p>'
+    :resolvedLog.slice().reverse().map(r=>`<div class="rrow done"><div><div style="font-weight:700;font-size:13px">${r.name}</div><div style="font-size:11px;color:#718096">${r.note}</div></div><span style="font-size:11px;color:#a0aec0">${r.when}</span></div>`).join('');
+}
+
+function do6k(){
+  const name=document.getElementById('rdmp-sel').value;if(!name)return;
+  const a=agents.find(x=>x.name===name);if(!a)return;
+  a.tier='Tier 5';a.refMult=1;
+  resolvedLog.push({name,when:new Date().toLocaleDateString(),note:'6K gross redemption — reinstated to Tier 5'});
+  recompute();renderRedemption();
+  document.getElementById('rdmp-msg').textContent=`✓ ${name} reinstated to Tier 5.`;
+  setTimeout(()=>{document.getElementById('rdmp-msg').textContent='';},4000);
+}
+
+// ════════════════════════════════════════════════════════════
+// F4 AGENTS
+// ════════════════════════════════════════════════════════════
+function renderF4(){
+  const f4=agents.filter(a=>a.f4month||a.tier==='F4');
+  document.getElementById('f4-table').innerHTML=f4.length===0
+    ?'<p style="font-size:12px;color:#a0aec0">No F4 agents. Add an agent with Tier Override = "F4" on the Agent Queue tab.</p>'
+    :`<table><thead><tr><th>Agent</th><th>Month</th><th>ALP Gross</th><th>$1,500 Target</th><th>Pack Earned</th><th>Leads Rcvd</th><th>States</th><th>Notes</th><th>Action</th></tr></thead><tbody>
+    ${f4.map(a=>{
+      const pct=Math.min(100,Math.round(a.gross/1500*100));
+      const hit=a.gross>=1500;
+      const pack=hit?'<span class="fl fl-g">Release Pack (100)</span>':'<span class="fl fl-o">Code Pack (50)</span>';
+      return `<tr><td style="font-weight:600;white-space:nowrap">${a.name}</td><td style="text-align:center"><strong>${a.f4month||1}</strong></td><td>${fmt$(a.gross)}</td>
+        <td><div style="display:flex;align-items:center;gap:7px"><div class="f4bg"><div class="f4fill" style="width:${pct}%;background:${hit?'#38a169':'#dd6b20'}"></div></div><span style="font-size:11px">${pct}%</span></div></td>
+        <td>${pack}</td><td>${a.rcvd||0}</td><td>${sts(a.states)}</td>
+        <td style="font-size:11px;color:#718096;max-width:150px">${a.f4notes||'—'}</td>
+        <td><button class="btn bp bsm" onclick="gradF4('${a.name}')">Graduate → T5</button></td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function gradF4(name){
+  if(!confirm(`Graduate ${name} to Tier 5?`))return;
+  const a=agents.find(x=>x.name===name);if(!a)return;
+  a.tier='Tier 5';a.refMult=1;delete a.f4month;delete a.f4notes;
+  autoCalculateTiers(agents);
+  resolvedLog.push({name,when:new Date().toLocaleDateString(),note:'F4 graduation → Tier 5'});
+  recompute();renderF4();
+}
+
+// ════════════════════════════════════════════════════════════
+// PSF WEIGHTS
+// ════════════════════════════════════════════════════════════
+function onW(){
+  const v=[+document.getElementById('w1').value,+document.getElementById('w2').value,+document.getElementById('w3').value,+document.getElementById('w4').value];
+  v.forEach((x,i)=>{document.getElementById(`lbl-w${i+1}`).textContent=x;});
+  const tot=v.reduce((a,b)=>a+b,0);
+  const box=document.getElementById('wsum');
+  box.style.background=tot===100?'#f0fff4':'#fff5f5';
+  box.style.color=tot===100?'#276749':'#e53e3e';
+  box.textContent=`Total: ${tot}% ${tot===100?'✓':'← must equal 100%'}`;
+}
+function applyW(){
+  const v=[+document.getElementById('w1').value,+document.getElementById('w2').value,+document.getElementById('w3').value,+document.getElementById('w4').value];
+  if(v.reduce((a,b)=>a+b,0)!==100){alert('Weights must sum to 100%');return;}
+  W={prod:v[0],tier:v[1],fill:v[2],state:v[3]};recompute();alert('Queue recalculated!');
+}
+function resetW(){['w1','w2','w3','w4'].forEach((id,i)=>{document.getElementById(id).value=[40,25,20,15][i];});onW();}
+function setP(p,t,f,s){['w1','w2','w3','w4'].forEach((id,i)=>{document.getElementById(id).value=[p,t,f,s][i];});onW();applyW();}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+calcPSF();
+renderStats();
+renderDash();
+renderQueue();
+buildInv();
+</script>
+</body>
+</html>
