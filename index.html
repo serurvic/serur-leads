@@ -827,32 +827,63 @@ function handleFileUpload(file){
   reader.readAsText(file);
 }
 
+function normalizeHeader(h){
+  // Strip quotes, trim, lowercase, collapse any whitespace/dashes/dots to underscore
+  return h.replace(/"/g,'').trim().toLowerCase().replace(/[\s\-\.]+/g,'_').replace(/_+/g,'_');
+}
+
 function parseCSV(text){
   const lines=text.trim().split('\n').filter(l=>l.trim());
   if(lines.length<2){document.getElementById('upload-feedback').innerHTML='<span style="color:#e53e3e">CSV appears empty.</span>';return;}
 
-  // Parse header
-  const header=lines[0].split(',').map(h=>h.replace(/"/g,'').trim().toLowerCase().replace(/ /g,'_'));
-  const col=n=>header.indexOf(n);
+  // Parse header — normalize aggressively so Excel variants all resolve
+  const rawHeaders=parseCsvLine(lines[0]).map(normalizeHeader);
+
+  // Alias map: canonical key → all acceptable normalized header variants
+  const ALIASES={
+    name:       ['name','agent_name','agent'],
+    alp_gross:  ['alp_gross','alp gross','gross','alp','gross_alp','production','prod'],
+    states:     ['states','state','licensed_states','lic_states'],
+    refs_sold:  ['refs_sold','refs','referrals','referrals_sold','ref_sold'],
+    leads_received:['leads_received','leads_rcvd','rcvd','leads_recv','leadsreceived'],
+    f4_month:   ['f4_month','f4month','f4','first4','first_4'],
+    notes:      ['notes','note','comments','vip'],
+  };
+
+  // Build col index: canonical key → column index
+  const colIdx={};
+  Object.entries(ALIASES).forEach(([key,variants])=>{
+    const idx=rawHeaders.findIndex(h=>variants.includes(h));
+    colIdx[key]=idx; // -1 if not found
+  });
+
+  // Helper: get cell value by canonical key, empty string if col missing
+  const get=(parts,key)=>colIdx[key]>=0?(parts[colIdx[key]]||'').replace(/"/g,'').trim():'';
 
   const parsed=[];
-  const errors=[];
 
   for(let i=1;i<lines.length;i++){
     const parts=parseCsvLine(lines[i]);
-    const name=(parts[col('name')]||'').replace(/"/g,'').trim().toUpperCase();
+    const name=get(parts,'name').toUpperCase();
     if(!name||name.startsWith('EXAMPLE'))continue;
-    const gross=parseFloat((parts[col('alp_gross')]||'0').replace(/"/g,''))||0;
-    const stRaw=(parts[col('states')]||'').replace(/"/g,'').trim().toUpperCase();
+    const gross=parseFloat(get(parts,'alp_gross').replace(/[$,]/g,''))||0;
+    const stRaw=get(parts,'states').toUpperCase();
     const states=stRaw?stRaw.split(',').map(s=>s.trim()).filter(Boolean):[];
-    const refs=parseInt((parts[col('refs_sold')]||'0').replace(/"/g,''))||0;
-    const rcvd=parseInt((parts[col('leads_received')]||'0').replace(/"/g,''))||0;
-    const f4m=parseInt((parts[col('f4_month')]||'').replace(/"/g,''))||0;
-    const notes=(parts[col('notes')]||'').replace(/"/g,'').trim();
+    const refs=parseInt(get(parts,'refs_sold'))||0;
+    const rcvd=parseInt(get(parts,'leads_received'))||0;
+    const f4m=parseInt(get(parts,'f4_month'))||0;
+    const notes=get(parts,'notes');
     parsed.push({name,gross,states,refs,rcvd,refMult:1,f4month:f4m||undefined,f4notes:f4m?notes:undefined,notes:!f4m?notes:undefined});
   }
 
-  if(parsed.length===0){document.getElementById('upload-feedback').innerHTML='<span style="color:#e53e3e">No valid agents found. Check column headers match the template.</span>';return;}
+  // Debug: show detected columns in feedback
+  const detected=Object.entries(colIdx).filter(([,v])=>v>=0).map(([k,v])=>`${k}→col${v}`).join(', ');
+  console.log('CSV columns detected:', detected, '| Raw headers:', rawHeaders);
+
+  if(parsed.length===0){
+    document.getElementById('upload-feedback').innerHTML=`<span style="color:#e53e3e">No valid agents found. Detected headers: ${rawHeaders.join(', ')}. Check column names match the template.</span>`;
+    return;
+  }
 
   // Run auto-tier on parsed data
   autoCalculateTiers(parsed);
@@ -865,7 +896,10 @@ function parseCSV(text){
 
   pendingUpload=parsed;
   renderUploadPreview(parsed);
-  document.getElementById('upload-feedback').innerHTML=`<span style="color:#276749">✓ Parsed ${parsed.length} agents successfully. Review tiers below and click Apply.</span>`;
+
+  const t1=parsed.filter(a=>a.tier==='Tier 1').length;
+  const t2=parsed.filter(a=>a.tier==='Tier 2').length;
+  document.getElementById('upload-feedback').innerHTML=`<span style="color:#276749">✓ Parsed ${parsed.length} agents — T1:${t1} T2:${t2}. Review tiers below and click Apply.</span>`;
 }
 
 function parseCsvLine(line){
@@ -890,7 +924,7 @@ function renderUploadPreview(parsed){
       <div style="max-height:120px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;padding:4px 0">
         ${grp.map(a=>`<div style="display:flex;justify-content:space-between;padding:4px 10px;font-size:11px;border-bottom:1px solid #f0f4f8">
           <span style="font-weight:600">${a.name}</span>
-          <span style="color:#718096">${fmt$(a.gross)} · ${(a.states||[]).join(',')||'—'} · ${a.refs||0} refs</span>
+          <span style="color:#718096"><strong style="color:#2d3748">${fmt$(a.gross)}</strong> · ${(a.states||[]).join(',')||'—'} · ${a.refs||0} refs · rcvd ${a.rcvd||0}</span>
         </div>`).join('')}
       </div>
     </div>`;
@@ -905,12 +939,19 @@ function applyUpload(){
   pendingUpload.forEach(nu=>{
     const existing=agents.find(a=>a.name===nu.name);
     if(existing&&existing.refMult<1&&nu.refMult===1){
-      // keep existing cut if it was manually set
       nu.refMult=existing.refMult;
     }
   });
   agents=pendingUpload;
   pendingUpload=null;
+  // Re-run auto-tier on the final committed array to guarantee correctness
+  autoCalculateTiers(agents);
+  // Re-apply refMult cuts after tier re-calc (quota may have changed)
+  agents.forEach(a=>{
+    const q=QUOTA[a.tier]||0;
+    if(q>0&&(a.refs||0)<q)a.refMult=0.5;
+    else if(q>0)a.refMult=1;
+  });
   recompute();
   document.getElementById('upload-apply-row').style.display='none';
   document.getElementById('upload-feedback').innerHTML='<span style="color:#276749;font-weight:600">✓ Agent list updated. Queue recalculated with auto-calculated tiers.</span>';
